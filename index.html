@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8">
 <title>ปักหมุดชีวิต</title>
-<meta name="claude:search" content="Thai life planner with a game layer. A person plans tasks by day, week and month, ticks weekly habits, logs mood and energy, runs a focus timer, earns EXP and play money, and spends it on dream trips and homes pinned on a teal world map. An AI coach writes a weekly report. Also: habit tracker, to-do list, gamified planner, แพลนเนอร์.">
+<meta name="claude:search" content="Thai life planner with a game layer. A person plans tasks by day, week and month, ticks weekly habits, logs mood and energy, sends timed tasks to Google Calendar for phone reminders, runs a focus timer, earns EXP and play money, and spends it on dream trips and homes pinned on a teal world map. An AI coach writes a weekly report. Also: habit tracker, to-do list, gamified planner, แพลนเนอร์.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap">
 <style>
@@ -66,7 +66,7 @@ dialog{border:0;border-radius:16px;width:min(520px,calc(100vw - 32px));padding:2
 <section id="v-today"><div class="top"><h2 id="dt"></h2><button data-a="day" data-n="-1">วันก่อน</button><button data-a="day" data-n="0">วันนี้</button><button data-a="day" data-n="1">วันถัดไป</button></div>
 <div class="two"><div class="col"><form class="quick" id="qf"><input id="q" aria-label="งานใหม่" placeholder="เพิ่มงาน แล้วกด Enter" autocomplete="off" maxlength="200"><select id="qp" aria-label="ความสำคัญ"><option value="3">สำคัญมาก</option><option value="2" selected>ปานกลาง</option><option value="1">ไม่รีบ</option></select><button class="go">เพิ่มงาน</button></form>
 <div id="late"></div><div id="list"></div><div><h3>Habit ของวันนี้</h3><div id="dhab"></div></div></div>
-<div class="side"><div class="clock"><h3>เวลาโฟกัส</h3><output id="clk">25:00</output><div class="btns" id="lens"><button class="opt" data-a="len" data-n="15">15 นาที</button><button class="opt" data-a="len" data-n="25">25 นาที</button><button class="opt" data-a="len" data-n="50">50 นาที</button></div><div class="btns"><button class="go" id="run" data-a="run">เริ่ม</button><button data-a="reset">รีเซ็ต</button></div><p id="foc"></p></div>
+<div class="side"><div id="cal"></div><div class="clock"><h3>เวลาโฟกัส</h3><output id="clk">25:00</output><div class="btns" id="lens"><button class="opt" data-a="len" data-n="15">15 นาที</button><button class="opt" data-a="len" data-n="25">25 นาที</button><button class="opt" data-a="len" data-n="50">50 นาที</button></div><div class="btns"><button class="go" id="run" data-a="run">เริ่ม</button><button data-a="reset">รีเซ็ต</button></div><p id="foc"></p></div>
 <div><h3>อารมณ์</h3><div class="five" id="mood"></div></div><div><h3>พลังงาน</h3><div class="five" id="energy"></div></div></div></div></section>
 <section id="v-week" hidden><div class="top"><h2 id="wt"></h2><button data-a="wk" data-n="-7">สัปดาห์ก่อน</button><button data-a="wk" data-n="0">สัปดาห์นี้</button><button data-a="wk" data-n="7">ถัดไป</button></div><div class="week" id="week"></div></section>
 <section id="v-month" hidden><div class="top"><h2 id="mt"></h2><button data-a="mo" data-n="-1">เดือนก่อน</button><button data-a="mo" data-n="0">เดือนนี้</button><button data-a="mo" data-n="1">ถัดไป</button></div><div class="month" id="month"></div></section>
@@ -75,7 +75,7 @@ dialog{border:0;border-radius:16px;width:min(520px,calc(100vw - 32px));padding:2
 <section id="v-dreams" hidden><div class="top"><h2>ทำงานให้เสร็จ แล้วเก็บเงินไปปักหมุดฝัน</h2><button class="go" data-a="dream">เพิ่มฝันของฉัน</button></div><div class="map"><svg id="map" viewBox="0 0 1000 392" role="img" aria-label="แผนที่โลก แสดงจุดหมายทั้งหมด"><use href="#land"/><g id="pins"></g></svg></div><p class="soft">1 EXP = ฿1,000 เงินและราคาทั้งหมดเป็นของจำลองในแอป แลกเป็นเงินจริงไม่ได้</p><div class="dreams" id="dreams"></div></section>
 <section id="v-coach" hidden><div class="top"><h2>7 วันล่าสุดของคุณ</h2><button class="go" id="ask" data-a="ask" hidden>ให้ AI วิเคราะห์สัปดาห์นี้</button></div><p id="cs" role="status" class="soft"></p><div class="two"><div class="col"><div><h3>งานที่เสร็จ แยกตามหมวดชีวิต</h3><div id="cats"></div></div></div><div class="side"><div id="sum"></div></div></div><div id="reps"></div></section>
 </main>
-<dialog id="td" aria-labelledby="tdh"><form id="tf"><h2 id="tdh">งาน</h2><label>ชื่องาน<input id="f-title" required maxlength="200"></label><div class="pair"><label>วันที่<input id="f-date" type="date" required></label><label>เวลา (ไม่บังคับ)<input id="f-time" type="time"></label><label>ความสำคัญ<select id="f-pri"><option value="3">สำคัญมาก</option><option value="2">ปานกลาง</option><option value="1">ไม่รีบ</option></select></label><label>หมวดชีวิต<select id="f-cat"></select></label></div><label>เตือน<select id="f-rem"><option value="">ไม่เตือน</option><option value="0">ตรงเวลา</option><option value="5">ก่อน 5 นาที</option><option value="15">ก่อน 15 นาที</option><option value="60">ก่อน 1 ชั่วโมง</option></select></label><p class="soft">การเตือนทำงานเฉพาะตอนเปิดหน้านี้ไว้</p><div class="btns"><button class="go">บันทึก</button><button type="button" data-a="close">ยกเลิก</button><button type="button" id="f-del" data-a="del">ลบงาน</button></div></form></dialog>
+<dialog id="td" aria-labelledby="tdh"><form id="tf"><h2 id="tdh">งาน</h2><label>ชื่องาน<input id="f-title" required maxlength="200"></label><div class="pair"><label>วันที่<input id="f-date" type="date" required></label><label>เวลา (ไม่บังคับ)<input id="f-time" type="time"></label><label>ความสำคัญ<select id="f-pri"><option value="3">สำคัญมาก</option><option value="2">ปานกลาง</option><option value="1">ไม่รีบ</option></select></label><label>หมวดชีวิต<select id="f-cat"></select></label></div><label>เตือน<select id="f-rem"><option value="">ไม่เตือน</option><option value="0">ตรงเวลา</option><option value="5">ก่อน 5 นาที</option><option value="15">ก่อน 15 นาที</option><option value="60">ก่อน 1 ชั่วโมง</option></select></label><p class="soft" id="remnote"></p><div class="btns"><button class="go">บันทึก</button><button type="button" data-a="close">ยกเลิก</button><button type="button" id="f-del" data-a="del">ลบงาน</button></div></form></dialog>
 <dialog id="dd" aria-labelledby="ddh"><form id="df"><h2 id="ddh">เพิ่มฝันของฉัน</h2><label>ชื่อฝัน<input id="d-name" required maxlength="100" placeholder="เช่น บ้านริมทะเลที่กระบี่"></label><label>ราคาจำลอง (บาท)<input id="d-price" type="number" min="1000" step="1000" required value="500000"></label><p>แตะแผนที่เพื่อเลือกตำแหน่ง</p><div class="map"><svg id="pick" viewBox="0 0 1000 392" aria-label="เลือกตำแหน่งบนแผนที่"><use href="#land"/><circle id="pp" r="13" class="own"/></svg></div><div class="btns"><button class="go">บันทึก</button><button type="button" data-a="close">ยกเลิก</button></div></form></dialog>
 <div id="toasts" aria-live="polite"></div>
 <script>
@@ -106,6 +106,7 @@ function patch(id,part){
       catch(e){if(e.code=='invalid_argument')toLocal('บัญชีนี้ไม่มีสิทธิ์บันทึกลงระบบ ข้อมูลจึงอยู่เฉพาะในเบราว์เซอร์นี้');else toast(e.code=='quota_exceeded'?'พื้นที่เก็บข้อมูลเต็ม รายการล่าสุดยังไม่ถูกบันทึก':'บันทึกรายการล่าสุดไม่สำเร็จ ลองใหม่อีกครั้ง')}
     }).finally(()=>{pend[id]--});
   }
+  if(S[id].k=='task'&&['title','date','time','rem','done','gone'].some(k=>k in part))syncTask(id);
   render();
 }
 const nid=k=>k+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -124,7 +125,7 @@ function earn(fn,label){const a=score();fn();const b=score();if(b.xp>a.xp)toast(
 let view='today',cur=today(),wk=mon(today()),mo=today().slice(0,8)+'01',sel=null,edit=null,spot=[100.5,13.7],drawnDay=today();
 const xy=(lon,lat)=>[(lon+180)/.36,(84-lat)/.36];
 const order=(a,b)=>!!a.done-!!b.done||(a.time||'99').localeCompare(b.time||'99')||b.pri-a.pri;
-const row=(t,date)=>`<div class="row${t.done?' done':''}">${tick('done',t.id,t.done,'ทำเสร็จ: '+t.title)}<button class="t" data-a="edit" data-id="${esc(t.id)}"><span>${esc(t.title)}</span><small>${date?esc(th(t.date,{day:'numeric',month:'short'}))+' · ':''}${t.time?esc(t.time)+' น. · ':''}${CATS[t.cat]||''} · <span class="${t.pri==3?'hi':''}">${PRI[t.pri]||''}</span></small></button></div>`;
+const row=(t,date)=>`<div class="row${t.done?' done':''}">${tick('done',t.id,t.done,'ทำเสร็จ: '+t.title)}<button class="t" data-a="edit" data-id="${esc(t.id)}"><span>${esc(t.title)}</span><small>${date?esc(th(t.date,{day:'numeric',month:'short'}))+' · ':''}${t.time?esc(t.time)+' น. · ':''}${t.ev?.id&&!t.done?'อยู่ในปฏิทิน · ':''}${CATS[t.cat]||''} · <span class="${t.pri==3?'hi':''}">${PRI[t.pri]||''}</span></small></button></div>`;
 const face=n=>`<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11"/><path d="M10 11v1M18 11v1M9 18q5 ${(n-3)*3} 10 0"/></svg>`,cell=n=>`<svg viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="8" width="20" height="12" rx="2"/><path d="M26 12v4"/><rect x="5" y="10" width="${n*3.2}" height="8" fill="currentColor" stroke="none"/></svg>`;
 const MOOD=['แย่','ไม่ค่อยดี','เฉย ๆ','ดี','ดีมาก'],ENG=['หมดแรง','น้อย','พอไหว','ดี','เต็มที่'];
 function put(id,html){const e=$(id);if(e._h!==html){e._h=html;e.innerHTML=html}}
@@ -138,6 +139,7 @@ function render(){
   for(const v of VIEWS)$('v-'+v).hidden=v!=view;
   document.querySelectorAll('#tabs a').forEach(a=>a.hash.slice(1)==view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(view=='today'){
+    put('cal',calCard());$('cal').hidden=!mcp;
     $('dt').textContent=(cur==now?'วันนี้ ':'')+th(cur,{weekday:'long',day:'numeric',month:'long'});
     const late=cur==now?T.filter(t=>!t.done&&t.date<now).sort((a,b)=>a.date.localeCompare(b.date)):[];
     put('late',late.length?`<div class="late"><div class="top"><h3 style="flex:1">ค้างจากวันก่อน ${late.length} งาน</h3><button data-a="carry">ย้ายทั้งหมดมาวันนี้</button></div>${late.map(t=>row(t,1)).join('')}</div>`:'');
@@ -188,6 +190,39 @@ function remind(){
   if(today()!=drawnDay){if(cur==drawnDay)cur=today();drawnDay=today();render()}
 }
 
+/* ---------- Google Calendar: หนึ่งงานที่ตั้งเตือน = หนึ่งนัด ---------- */
+const GC='Google Calendar',TZ=Intl.DateTimeFormat().resolvedOptions().timeZone;
+let mcp=null,calMsg='',calBusy=false;const syncing={};
+const calOn=()=>!!mcp&&!!S['set-cal']?.on;
+const due=t=>{const d=pd(t.date),[h,m]=(t.time||'0:0').split(':');d.setHours(h,m);return+d},iso=n=>{const d=new Date(n);return ds(d)+'T'+p2(d.getHours())+':'+p2(d.getMinutes())+':00'};
+const sig=t=>JSON.stringify([t.title,t.date,t.time,String(t.rem)]);
+function todo(t){ // งานนี้ต้องทำอะไรกับปฏิทิน
+  const want=!t.gone&&!t.done&&t.time&&t.rem!==''&&t.rem!=null;
+  if(want)return t.ev?.id?(t.ev.sig!=sig(t)?'update':null):due(t)-t.rem*60000>Date.now()?'create':null;
+  return t.ev?.id&&t.ev.at>Date.now()?'delete':null}
+const waiting=()=>Object.entries(S).filter(([,t])=>t?.k=='task'&&todo(t)).map(([id])=>id);
+const gone404=e=>e.code=='tool_error'&&/not.?found|deleted|\b404\b|\b410\b/i.test(e.message||'');
+const calErr=e=>({server_not_connected:'บัญชี Claude นี้ยังไม่ได้เชื่อม Google Calendar ให้เชื่อมในหน้าตั้งค่า Connectors ของ Claude ก่อน',needs_reauth:'สิทธิ์ Google Calendar หมดอายุ ให้เชื่อมใหม่ในหน้าตั้งค่า Connectors ของ Claude',consent_required:'ยังไม่ได้อนุญาตให้หน้านี้ใช้ Google Calendar',approval_required:'ยังไม่ได้อนุญาตการเปลี่ยนแปลงในปฏิทิน',blocked_by_policy:'บัญชีนี้ไม่อนุญาตให้หน้าเว็บใช้ Google Calendar',rate_limited:'ส่งถี่เกินไป รอสักครู่แล้วกดส่งอีกครั้ง'})[e?.code]||'ส่งเข้าปฏิทินไม่สำเร็จ งานในแอปยังอยู่ครบ กดส่งอีกครั้งได้';
+const gcal=async(tool,input)=>(await mcp.callTool(GC,tool,input))?.payload;
+async function findEvent(id,at){const p=await gcal('list_events',{fullText:id,startTime:iso(at-6e4),endTime:iso(at+36e5),timeZone:TZ});return p?.events?.find(e=>e.description?.includes(id))?.id}
+async function syncTask(id){
+  if(!calOn()||syncing[id])return;syncing[id]=1;
+  try{for(let i=0,a;i<5&&calOn()&&(a=todo(S[id]));i++){
+    const t=S[id],at=due(t),g=sig(t),ev={summary:t.title,startTime:iso(at),endTime:iso(at+9e5),timeZone:TZ,overrideReminders:[{method:'popup',minutes:+t.rem||0}]};
+    if(a=='delete'){try{await gcal('delete_event',{eventId:t.ev.id})}catch(e){if(!gone404(e))throw e}patch(id,{ev:null})}
+    else if(a=='update'){try{await gcal('update_event',{eventId:t.ev.id,...ev});patch(id,{ev:{id:t.ev.id,sig:g,at}})}catch(e){if(!gone404(e))throw e;patch(id,{ev:null})}}
+    else{let x=await findEvent(id,at);if(!x){const p=await gcal('create_event',{...ev,description:'จากแอปปักหมุดชีวิต\nรหัสงาน '+id,availability:'AVAILABILITY_FREE',visibility:'private'});x=p?.id||p?.event?.id||await findEvent(id,at)}
+      if(!x)throw{code:'tool_error'};patch(id,{ev:{id:x,sig:g,at}})}
+    calMsg=''}
+  }catch(e){calMsg=calErr(e)}
+  delete syncing[id];render();
+}
+async function calSend(){if(calBusy)return;calBusy=true;calMsg='';render();for(const id of waiting()){await syncTask(id);if(calMsg)break}calBusy=false;if(!calMsg)toast('ส่งงานเข้า Google Calendar แล้ว');render()}
+async function calConnect(){if(calBusy)return;calBusy=true;calMsg='';render();try{await gcal('list_calendars',{pageSize:1});patch('set-cal',{k:'set',on:true})}catch(e){calMsg=calErr(e)}calBusy=false;render()}
+function calCard(){
+  if(!mcp)return'';const on=calOn(),n=on?waiting().length:0;
+  return`<h3>เตือนเข้ามือถือ</h3><p class="soft">${on?'เชื่อมแล้ว งานที่ตั้งเวลาและการเตือนจะเข้าปฏิทินหลักของคุณ':'ส่งงานที่ตั้งเวลาไปที่ Google Calendar แล้วให้แอปปฏิทินในมือถือเตือน'}</p>${calMsg?`<p class="hi" role="alert">${calMsg}</p>`:''}<div class="btns">${!on?`<button class="go" id="calgo" data-a="calConnect" ${calBusy?'disabled':''}>${calBusy?'กำลังเชื่อม…':'เชื่อม Google Calendar'}</button>`:`${n?`<button class="go" id="calsend" data-a="calSend" ${calBusy?'disabled':''}>${calBusy?'กำลังส่ง…':`อัปเดตปฏิทิน ${n} งาน`}</button>`:''}<button id="caloff" data-a="calOff">หยุดเชื่อม</button>`}</div>`}
+
 /* ---------- AI Coach ---------- */
 let asking=false;
 async function ask(){
@@ -205,7 +240,8 @@ async function ask(){
 
 /* ---------- การกด ---------- */
 const FF=['title','date','time','pri','cat','rem'];
-function openTask(id,date){edit=id||null;const t=id?S[id]:{title:'',date:date||cur,time:'',pri:2,cat:'career',rem:''};for(const k of FF)$('f-'+k).value=t[k]??'';$('tdh').textContent=id?'แก้ไขงาน':'เพิ่มงาน';$('f-del').hidden=!id;$('td').showModal()}
+function openTask(id,date){edit=id||null;const t=id?S[id]:{title:'',date:date||cur,time:'',pri:2,cat:'career',rem:''};for(const k of FF)$('f-'+k).value=t[k]??'';$('tdh').textContent=id?'แก้ไขงาน':'เพิ่มงาน';$('f-del').hidden=!id;remNote();$('td').showModal()}
+function remNote(){$('remnote').textContent=calOn()?'จะเตือนในมือถือผ่าน Google Calendar':'การเตือนทำงานเฉพาะตอนเปิดหน้านี้ไว้'+(mcp?' เชื่อม Google Calendar ในหน้ารายวันเพื่อให้เตือนเข้ามือถือ':'')}
 const hide=(id,msg)=>{patch(id,{gone:true});toast(msg,()=>patch(id,{gone:false}))};
 const setSpot=(a,b)=>{spot=[a,b];const[x,y]=xy(a,b);$('pp').setAttribute('cx',x);$('pp').setAttribute('cy',y)};
 const newHabit=(name,cat)=>patch(nid('habit'),{k:'habit',name,cat,done:{}});
@@ -220,6 +256,7 @@ const A={
   close:()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()),del:()=>{const i=edit;$('td').close();hide(i,'ลบงานแล้ว')},
   pin:n=>{sel=n.id;render();$('d-'+n.id)?.scrollIntoView({block:'nearest'})},dream:()=>{setSpot(...spot);$('dd').showModal()},ddel:n=>hide(n.id,'ลบฝันแล้ว'),
   buy:n=>{const p=[...PLACES,...of('dream')].find(x=>x.id==n.id);if(!p||score().cash<p.price||S['buy-'+p.id]&&!S['buy-'+p.id].gone)return;sel=p.id;patch('buy-'+p.id,{k:'buy',of:p.id,price:+p.price,at:Date.now(),gone:false});toast(`ปักหมุด “${p.name}” แล้ว`,()=>patch('buy-'+p.id,{gone:true}))},
+  calConnect,calSend,calOff:()=>{patch('set-cal',{on:false});calMsg='';toast('หยุดเชื่อมแล้ว นัดที่ส่งไปแล้วยังอยู่ในปฏิทิน')},
   ask,len:n=>{tm={len:+n.n,left:n.n*60,end:0};ls.set('timer',tm);clock()},
   run:()=>{tm=tm.end?{...tm,left:Math.max(1,Math.ceil((tm.end-Date.now())/1000)),end:0}:{...tm,end:Date.now()+tm.left*1000};ls.set('timer',tm);clock()},reset:()=>{tm={len:tm.len,left:tm.len*60,end:0};ls.set('timer',tm);clock()}
 };
@@ -228,6 +265,7 @@ $('qf').onsubmit=e=>{e.preventDefault();const t=$('q').value.trim();if(!t)return
 $('hf').onsubmit=e=>{e.preventDefault();const t=$('h').value.trim();if(!t)return;$('h').value='';newHabit(t,$('hc').value)};
 $('tf').onsubmit=e=>{e.preventDefault();const v={};for(const k of FF)v[k]=$('f-'+k).value;v.title=v.title.trim();if(!v.title)return $('f-title').focus();v.pri=+v.pri;if(!v.time)v.rem='';ls.set('cat',v.cat);const id=edit;$('td').close();patch(id||nid('task'),id?v:{k:'task',done:false,...v})};
 $('df').onsubmit=e=>{e.preventDefault();const n=$('d-name').value.trim();if(!n)return;$('dd').close();const id=nid('dream');sel=id;patch(id,{k:'dream',name:n,price:+$('d-price').value,lon:spot[0],lat:spot[1]});$('df').reset()};
+$('f-time').onchange=()=>{if($('f-time').value&&!$('f-rem').value)$('f-rem').value='0'};
 $('pick').onclick=e=>{const r=$('pick').getBoundingClientRect();setSpot((e.clientX-r.left)/r.width*360-180,84-(e.clientY-r.top)/r.height*392*.36)};
 $('s').oninput=$('sc').onchange=()=>render();
 const opts=Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');$('f-cat').innerHTML=$('hc').innerHTML=opts;$('sc').innerHTML='<option value="">ทุกหมวด</option>'+opts;
@@ -245,6 +283,7 @@ async function start(d={}){
   if(!window.claude?.use)return local('ข้อมูลเก็บอยู่ในเบราว์เซอร์นี้เท่านั้น');
   const slow=setTimeout(()=>{$('note').hidden=false;$('note').textContent='ยังเชื่อมต่อข้อมูลไม่ได้ กำลังลองต่อ…'},10000);
   claude.use('sample').then(s=>{sample=s;$('ask').hidden=!s;if(!s)$('cs').textContent='มุมมองนี้ใช้ AI วิเคราะห์ไม่ได้ แต่ยังดูสรุปตัวเลขได้'});
+  claude.use('mcp').then(m=>{mcp=m;remNote();render()});
   const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]),id=db&&user&&await user.id();
   if(!id){clearTimeout(slow);return local('เปิดแบบไม่ได้เชื่อมบัญชี ข้อมูลจึงอยู่เฉพาะในเบราว์เซอร์นี้')}
   col=db.collection('data/users/'+id);
